@@ -406,25 +406,43 @@ public class ClientController implements TextureView.SurfaceTextureListener {
             int action = event.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN || action == MotionEvent.ACTION_POINTER_DOWN) {
                 int i = event.getActionIndex();
-                pointerDownTime[i] = event.getEventTime();
+                pointerDownTime[event.getPointerId(i)] = event.getEventTime();
                 createTouchPacket(event, MotionEvent.ACTION_DOWN, i);
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_POINTER_UP)
                 createTouchPacket(event, MotionEvent.ACTION_UP, event.getActionIndex());
-            else for (int i = 0; i < event.getPointerCount(); i++)
+            else if (action == MotionEvent.ACTION_CANCEL) {
+                // 触摸流被系统取消(旋转、切后台、视图被移除等)：必须补发抬起。
+                // 之前把 CANCEL 当 MOVE 处理，被控机永远收不到 UP，会一直处于手指按下状态，
+                // 后续点击被当作多指手势/长按，表现为点不动，只能锁屏解锁恢复
+                releaseAllPointers();
+            } else for (int i = 0; i < event.getPointerCount(); i++)
                     createTouchPacket(event, MotionEvent.ACTION_MOVE, i);
             return true;
+        });
+        // 视图被移除(全屏/小窗/迷你切换、页面销毁)时系统不一定派发 CANCEL，兜底在分离时补发抬起
+        textureView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override
+            public void onViewAttachedToWindow(View v) {
+            }
+
+            @Override
+            public void onViewDetachedFromWindow(View v) {
+                releaseAllPointers();
+            }
         });
     }
 
     private final int[] pointerList = new int[20];
     private final long[] pointerDownTime = new long[10];
+    private final boolean[] pointerPressed = new boolean[10];
 
     private void createTouchPacket(MotionEvent event, int action, int i) {
         // 防止数组越界（actionIndex 或 pointerId 超出数组范围）
         if (i < 0 || i >= pointerDownTime.length) return;
         int p = event.getPointerId(i);
         if (p < 0 || p >= pointerDownTime.length) return;
-        int offsetTime = (int) (event.getEventTime() - pointerDownTime[i]);
+        // 按下时间按指针id记录(多指时 actionIndex 与 pointerId 并不一致)
+        int offsetTime = (int) (event.getEventTime() - pointerDownTime[p]);
         int x = (int) event.getX(i);
         int y = (int) event.getY(i);
         if (action == MotionEvent.ACTION_MOVE) {
@@ -437,7 +455,21 @@ public class ClientController implements TextureView.SurfaceTextureListener {
         }
         pointerList[p] = x;
         pointerList[10 + p] = y;
+        if (action == MotionEvent.ACTION_DOWN) pointerPressed[p] = true;
+        else if (action == MotionEvent.ACTION_UP) pointerPressed[p] = false;
         handleAction("writeByteBuffer", ControlPacket.createTouchEvent(action, p, (float) x / surfaceSize.first, (float) y / surfaceSize.second, offsetTime), 0);
+    }
+
+    // 逐个抬起仍处于按下状态的指针，避免被控机残留按下状态
+    private void releaseAllPointers() {
+        if (surfaceSize == null) return;
+        for (int p = 0; p < pointerPressed.length; p++) {
+            if (!pointerPressed[p]) continue;
+            pointerPressed[p] = false;
+            handleAction("writeByteBuffer", ControlPacket.createTouchEvent(MotionEvent.ACTION_UP, p,
+                    (float) pointerList[p] / surfaceSize.first,
+                    (float) pointerList[10 + p] / surfaceSize.second, 0), 0);
+        }
     }
 
     // ===== 虚拟鼠标(触控板式相对移动) =====

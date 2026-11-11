@@ -57,6 +57,8 @@ public final class Server {
             // 初始化
             setManagers();
             Device.init();
+            // 防息屏兜底：部分ROM忽略 userActivity，需临时调大系统息屏时间(退出时恢复)
+            Device.keepScreenOn();
             // 连接
             connectClient();
             // 初始化子服务
@@ -279,6 +281,8 @@ public final class Server {
                         break;
                     case 2:
                         Device.fallbackResolution();
+                        // 恢复系统息屏时间(与 Device.keepScreenOn 配对)
+                        Device.restoreScreenTimeout();
                     case 3:
                         Runtime.getRuntime().exit(0);
                         break;

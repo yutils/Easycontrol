@@ -225,19 +225,31 @@ public final class Device {
         if (pointer == null) {
             if (action != MotionEvent.ACTION_DOWN) return;
             pointer = pointersState.newPointer(pointerId, SystemClock.uptimeMillis() - 50);
+        } else if (action == MotionEvent.ACTION_DOWN) {
+            // 同一指针再次收到按下：说明客户端丢失了上一次抬起(旋转/切换视图时触摸流被取消)，
+            // 用当前时间重置按下时刻，避免注入的事件时间戳远落后于现在而被系统或应用丢弃
+            pointer.downTime = SystemClock.uptimeMillis() - 50;
         }
 
         pointer.x = x * displayInfo.width;
         pointer.y = y * displayInfo.height;
         int pointerCount = pointersState.update();
+        // 动作索引必须用该指针在事件数组中的实际下标：localId 可能存在空洞(抬起后新按下会复用最小空闲id)，
+        // 直接用 pointer.id 会让系统按错误的指针处理 POINTER_UP/POINTER_DOWN，残留按下的手指
+        int pointerIndex = -1;
+        for (int i = 0; i < pointerCount; i++)
+            if (pointersState.pointerProperties[i].id == pointer.id) {
+                pointerIndex = i;
+                break;
+            }
 
         if (action == MotionEvent.ACTION_UP) {
             pointersState.remove(pointerId);
-            if (pointerCount > 1)
-                action = MotionEvent.ACTION_POINTER_UP | (pointer.id << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
+            if (pointerCount > 1 && pointerIndex >= 0)
+                action = MotionEvent.ACTION_POINTER_UP | (pointerIndex << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
         } else if (action == MotionEvent.ACTION_DOWN) {
-            if (pointerCount > 1)
-                action = MotionEvent.ACTION_POINTER_DOWN | (pointer.id << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
+            if (pointerCount > 1 && pointerIndex >= 0)
+                action = MotionEvent.ACTION_POINTER_DOWN | (pointerIndex << MotionEvent.ACTION_POINTER_INDEX_SHIFT);
         }
         MotionEvent event = MotionEvent.obtain(pointer.downTime, pointer.downTime + offsetTime, action, pointerCount, pointersState.pointerProperties, pointersState.pointerCoords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
         injectEvent(event);
@@ -388,6 +400,45 @@ public final class Device {
     // 由Server.executeVideoOut定期调用
     public static void keepActive() {
         if (Options.keepAwake) PowerManager.userActivity(displayId);
+    }
+
+    // ===== 息屏兜底 =====
+    // 部分ROM(如三星 Android15)会忽略 userActivity(OTHER)：日志能看到调用，但只更新
+    // mLastUserActivityTime(excludingAttention)，屏幕仍按系统超时息屏；息屏后注入的触摸不生效，
+    // 表现为远程点不动、只能先按电源亮屏。因此会话期间临时调大息屏时间，退出时恢复原值。
+    // 文件名故意不用 easycontrol_ 前缀：客户端每次连接会 rm /data/local/tmp/easycontrol_* 清残留，
+    // 备份文件必须留到下次会话恢复用
+    private static final String screenTimeoutBackupPath = "/data/local/tmp/.ec_screen_timeout";
+    private static final String screenTimeoutKeepAwake = "86400000"; // 24小时
+
+    public static void keepScreenOn() {
+        if (!Options.keepAwake) return;
+        try {
+            // 已有备份说明上次会话异常退出(被 pkill 等)没来得及恢复，沿用备份里的原始值，
+            // 不能把当前被调大的值当成原值
+            String original = null;
+            try {
+                original = execReadOutput("cat " + screenTimeoutBackupPath).trim();
+            } catch (Exception ignored) {
+            }
+            if (original == null || !original.matches("\\d+")) {
+                original = execReadOutput("settings get system screen_off_timeout").trim();
+                if (!original.matches("\\d+")) return;
+                execReadOutput("echo " + original + " > " + screenTimeoutBackupPath);
+            }
+            execReadOutput("settings put system screen_off_timeout " + screenTimeoutKeepAwake);
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static void restoreScreenTimeout() {
+        try {
+            String original = execReadOutput("cat " + screenTimeoutBackupPath).trim();
+            if (!original.matches("\\d+")) return;
+            execReadOutput("settings put system screen_off_timeout " + original);
+            execReadOutput("rm -f " + screenTimeoutBackupPath);
+        } catch (Exception ignored) {
+        }
     }
 
 }

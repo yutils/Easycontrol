@@ -14,3 +14,4 @@ server/.gradle
 
 app/src/main/java/top/saymzx/easycontrol/app/helper/ActiveHelper.java
 cloud
+gradle/gradle-daemon-jvm.properties
