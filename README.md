@@ -13,7 +13,7 @@
 ## 与原版的差异
 ### 一、概要
 - 移除捐赠 / 激活逻辑，永久免费使用
-- 兼容被控端为安卓15以上系统
+- 实测兼容被控端到安卓17
 - Scrcpy升级到最新版
 - 新增新增远程截图
 - 新增虚拟鼠标
@@ -31,7 +31,7 @@
 - 开关组件适配主题色（开启绿色 / 关闭灰色，不再与背景融为一体）
 - 横竖屏自适应布局优化
 
-### 三、Android 15 适配
+### 三、Android 15+ 适配
 - 适配 `SurfaceControl` API 变更：`createDisplay`/`destroyDisplay` 迁移至 `DisplayControl.createVirtualDisplay`/`destroyVirtualDisplay`
 - 适配 `SurfaceControl` 静态方法移除：`setDisplaySurface`/`setDisplayProjection`/`setDisplayLayerStack` 改用 `SurfaceControl.Transaction` 对象（仅 Android 15+ 启用，Android 14 及以下保留静态方法，兼容性最佳）
 - 适配 `AudioRecord` 的 `native_setup` 签名变更（Android 14 QPR3 / 15）
@@ -64,7 +64,7 @@
 - 支持分辨率自适应
 - 良好的旋转支持
 - 支持小窗显示与全屏显示
-- Android 14 / 15 完整适配
+- Android 14 / 15+ 完整适配
 
 ## 八、构建
 - gradle构建环境升级的最新版
