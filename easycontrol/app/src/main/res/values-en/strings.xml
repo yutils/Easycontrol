@@ -112,8 +112,25 @@
     <string name="set_device_button_change">Settings</string>
     <string name="set_device_button_start_wireless">Enable wireless</string>
     <string name="set_device_buttons_send">Send</string>
+    <string name="set_device_buttons_receive">Receive</string>
+    <string name="toast_push_success">Sent to: %1$s</string>
+    <string name="dialog_push_success_title">Sent</string>
+    <string name="dialog_push_success_message">Saved on the remote device:\n%1$s</string>
     <string name="set_device_button_recover">Recover</string>
     <string name="set_device_button_delete">Delete</string>
+
+    <!-- 文件接收 -->
+    <string name="dialog_pull_title">Select a remote file</string>
+    <string name="dialog_files_parent">Parent folder</string>
+    <string name="dialog_files_failed">Cannot read this folder</string>
+    <string name="dialog_files_empty">(Empty folder)</string>
+    <string name="dialog_pull_success_title">Received</string>
+    <string name="dialog_pull_success_message">File: %1$s\nSaved to: %2$s</string>
+    <string name="dialog_pull_open_folder">Open folder</string>
+    <string name="dialog_pull_open_file">Open file</string>
+    <string name="toast_pull_success">Received: %1$s</string>
+    <string name="toast_pull_failed">Receive failed: %1$s</string>
+    <string name="toast_no_app">No app can open this file</string>
 
     <!-- 加载中模块 -->
     <string name="loading_text">Loading</string>

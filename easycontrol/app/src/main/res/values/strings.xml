@@ -112,8 +112,25 @@
     <string name="set_device_button_change">修改</string>
     <string name="set_device_button_start_wireless">打开无线</string>
     <string name="set_device_buttons_send">发送</string>
+    <string name="set_device_buttons_receive">接收</string>
+    <string name="toast_push_success">已发送到：%1$s</string>
+    <string name="dialog_push_success_title">已发送</string>
+    <string name="dialog_push_success_message">已保存到被控机：\n%1$s</string>
     <string name="set_device_button_recover">恢复</string>
     <string name="set_device_button_delete">删除</string>
+
+    <!-- 文件接收 -->
+    <string name="dialog_pull_title">选择被控机文件</string>
+    <string name="dialog_files_parent">上一级</string>
+    <string name="dialog_files_failed">无法读取该目录</string>
+    <string name="dialog_files_empty">（空文件夹）</string>
+    <string name="dialog_pull_success_title">已接收</string>
+    <string name="dialog_pull_success_message">文件：%1$s\n保存位置：%2$s</string>
+    <string name="dialog_pull_open_folder">打开文件夹</string>
+    <string name="dialog_pull_open_file">打开文件</string>
+    <string name="toast_pull_success">已接收：%1$s</string>
+    <string name="toast_pull_failed">接收失败：%1$s</string>
+    <string name="toast_no_app">没有可打开该文件的应用</string>
 
     <!-- 加载中模块 -->
     <string name="loading_text">加载中</string>

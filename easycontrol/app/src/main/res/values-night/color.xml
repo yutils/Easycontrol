@@ -27,6 +27,20 @@
 
     <!-- 客户端界面色彩 -->
     <color name="clientBar">#9CA3AF</color>
+
+    <!-- 设备列表在线状态圆点 -->
+    <color name="online">#34D399</color>
+    <color name="offline">#FCA5A5</color>
+
+    <!-- 文件类型图标配色 -->
+    <color name="fileImage">#34D399</color>
+    <color name="fileVideo">#60A5FA</color>
+    <color name="fileAudio">#FB923C</color>
+    <color name="fileText">#9CA3AF</color>
+    <color name="fileDoc">#F87171</color>
+    <color name="fileZip">#FBBF24</color>
+    <color name="fileApk">#34D399</color>
+    <color name="fileOther">#9CA3AF</color>
     <color name="clientNavBar">#CC000000</color>
     <color name="clientNavIcon">#FFFFFF</color>
 

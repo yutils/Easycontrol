@@ -4,7 +4,9 @@ import android.hardware.usb.UsbDevice;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -125,6 +127,44 @@ public class Adb {
         } finally {
             file.close();
         }
+    }
+
+    // 从被控机拉取文件（sync 协议 RECV），输出流由调用方负责关闭
+    public void pullFile(String remotePath, OutputStream file, long totalSize, MyInterface.MyFunctionInt handleProcess) throws Exception {
+        // 打开链接
+        BufferStream bufferStream = open("sync:", false);
+        byte[] bytes = remotePath.getBytes(StandardCharsets.UTF_8);
+        bufferStream.write(AdbProtocol.generateSyncHeader("RECV", bytes.length));
+        bufferStream.write(ByteBuffer.wrap(bytes));
+        long hasReadLen = 0;
+        int lastProcess = -1;
+        while (true) {
+            String id = new String(bufferStream.readByteArray(4).array(), StandardCharsets.UTF_8);
+            // sync 协议为小端序，而 BufferStream 读取按大端，故手动解析长度
+            byte[] lenBytes = bufferStream.readByteArray(4).array();
+            int len = (lenBytes[0] & 0xFF) | ((lenBytes[1] & 0xFF) << 8) | ((lenBytes[2] & 0xFF) << 16) | ((lenBytes[3] & 0xFF) << 24);
+            if ("DATA".equals(id)) {
+                file.write(bufferStream.readByteArray(len).array());
+                hasReadLen += len;
+                if (handleProcess != null && totalSize > 0) {
+                    int newProcess = (int) (hasReadLen * 100 / totalSize);
+                    if (newProcess != lastProcess) {
+                        lastProcess = newProcess;
+                        handleProcess.run(Math.min(newProcess, 100));
+                    }
+                }
+            } else if ("DONE".equals(id)) break;
+            else if ("FAIL".equals(id))
+                throw new IOException(new String(bufferStream.readByteArray(len).array(), StandardCharsets.UTF_8));
+            else throw new IOException("unknown sync response " + id);
+        }
+        // 结束传输，等待对端关闭流
+        bufferStream.write(AdbProtocol.generateSyncHeader("QUIT", 0));
+        do {
+            synchronized (this) {
+                wait();
+            }
+        } while (!bufferStream.isClosed());
     }
 
     public String runAdbCmd(String cmd) throws Exception {

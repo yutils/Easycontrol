@@ -84,6 +84,38 @@
                 android:layout_weight="1" />
 
             <LinearLayout
+                android:id="@+id/button_pull_file"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="4"
+                android:background="@drawable/background_button_secondary"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/set_device_buttons_receive"
+                    android:textColor="@color/onSecondaryContainer"
+                    android:textSize="@dimen/smallFont"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="@dimen/spaceSm"
+                    android:src="@drawable/dir_floder"
+                    app:tint="@color/onSecondaryContainer" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/spaceSm"
+            android:orientation="horizontal">
+
+            <LinearLayout
                 android:id="@+id/button_recover"
                 android:layout_width="0dp"
                 android:layout_height="48dp"
@@ -107,13 +139,11 @@
                     android:src="@drawable/refresh"
                     app:tint="@color/onSecondaryContainer" />
             </LinearLayout>
-        </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/spaceSm"
-            android:orientation="horizontal">
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
 
             <LinearLayout
                 android:id="@+id/button_change"
@@ -139,36 +169,31 @@
                     android:src="@drawable/editor"
                     app:tint="@color/onSecondaryContainer" />
             </LinearLayout>
+        </LinearLayout>
 
-            <Space
-                android:layout_width="0dp"
+        <LinearLayout
+            android:id="@+id/button_delete"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="@dimen/spaceSm"
+            android:background="@drawable/background_button_alert"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:text="@string/set_device_button_delete"
+                android:textColor="@color/onAlert"
+                android:textSize="@dimen/smallFont"
+                android:textStyle="bold" />
 
-            <LinearLayout
-                android:id="@+id/button_delete"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="4"
-                android:background="@drawable/background_button_alert"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/set_device_button_delete"
-                    android:textColor="@color/onAlert"
-                    android:textSize="@dimen/smallFont"
-                    android:textStyle="bold" />
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_marginStart="@dimen/spaceSm"
-                    android:src="@drawable/ashbin"
-                    app:tint="@color/onAlert" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginStart="@dimen/spaceSm"
+                android:src="@drawable/ashbin"
+                app:tint="@color/onAlert" />
         </LinearLayout>
     </LinearLayout>
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><!-- 接收文件：被控机文件浏览弹窗内容 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/cardPaddingH"
+    android:paddingEnd="@dimen/cardPaddingH">
+
+    <TextView
+        android:id="@+id/remote_files_path"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="middle"
+        android:singleLine="true"
+        android:textColor="@color/onCardBackgroundSecond"
+        android:textSize="@dimen/smallSmallFont" />
+
+    <!-- listSelector 置透明：去掉点击后的水波纹残留，避免进入下一级目录时动画未播完造成错觉 -->
+    <ListView
+        android:id="@+id/remote_files_list"
+        android:layout_width="match_parent"
+        android:layout_height="320dp"
+        android:layout_marginTop="@dimen/spaceSm"
+        android:divider="@null"
+        android:listSelector="@android:color/transparent"
+        android:overScrollMode="never" />
+
+</LinearLayout>

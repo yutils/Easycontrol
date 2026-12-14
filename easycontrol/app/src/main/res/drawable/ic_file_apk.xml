@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 机器人头部：眼睛用 evenOdd 挖空，着色时不会被一起染色 -->
+    <path
+        android:fillColor="#FF000000"
+        android:fillType="evenOdd"
+        android:pathData="M6,17C6,11 8.7,7 12,7C15.3,7 18,11 18,17ZM8.5,12.5a1,1 0 1,0 2,0a1,1 0 1,0 -2,0ZM13.5,12.5a1,1 0 1,0 2,0a1,1 0 1,0 -2,0Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M8.2,7.6L9.1,8.1L7.6,4.9L6.7,5.4Z" />
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M15.8,7.6L14.9,8.1L16.4,4.9L17.3,5.4Z" />
+</vector>
