@@ -51,3 +51,22 @@ android {
 
 dependencies {
 }
+
+// aidl.exe 会把 SDK 路径写进生成文件的 "Using:" 注释，且使用系统编码（中文 Windows 为 GBK）。
+// 当 SDK 路径含中文时，生成文件不是合法 UTF-8，javac 会报"编码 UTF-8 的不可映射字符"。
+// 这里在 javac 执行前把无法按 UTF-8 解码的生成文件按 GBK 读入、以 UTF-8 重写。
+tasks.withType(JavaCompile).configureEach {
+    doFirst {
+        def dir = layout.buildDirectory.dir('generated/aidl_source_output_dir').get().asFile
+        if (!dir.exists()) return
+        dir.eachFileRecurse { f ->
+            if (!f.name.endsWith('.java')) return
+            def bytes = f.bytes
+            try {
+                java.nio.charset.StandardCharsets.UTF_8.newDecoder().decode(java.nio.ByteBuffer.wrap(bytes))
+            } catch (java.nio.charset.CharacterCodingException ignored) {
+                f.setText(new String(bytes, 'GBK'), 'UTF-8')
+            }
+        }
+    }
+}
