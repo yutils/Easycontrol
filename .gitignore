@@ -18,7 +18,7 @@ easycontrol/doc
 easycontrol/build
 easycontrol/analyze_fixed*
 easycontrol/ec_shot_*
-easycontrol/ui.xml
+ui.xml
 
 .idea
 _test

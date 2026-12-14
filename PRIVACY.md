@@ -1,56 +1,82 @@
-# Privacy Policy
-mingzhixian(鸣之弦) built the EasyControl app as an Open Source app. This SERVICE is provided by mingzhixian(鸣之弦) at no cost and is intended for use as is.
+# 隐私政策
 
-This page is used to inform visitors regarding my policies with the collection, use, and disclosure of Personal Information if anyone decided to use my Service.
+易控（EasyControl，以下简称"本应用"）是一个开源、免费的安卓远程投屏与远程控制工具。本政策说明本应用会如何处理你的信息。
 
-If you choose to use my Service, then you agree to the collection and use of information in relation to this policy.   The Personal Information that I collect is used for providing and improving the Service.   I will not use or share your information with anyone except as described in this Privacy Policy.
+**生效日期：2026-12-14**（上一版：2023-12-17）
 
-The terms used in this Privacy Policy have the same meanings as in our Terms and Conditions, which are accessible at EasyControl unless otherwise defined in this Privacy Policy.
+## 一、总则
 
-Information Collection and Use
+- 本应用由 yutils 基于原项目 [mingzhixian/Easycontrol](https://github.com/mingzhixian/Easycontrol) 维护，遵循原项目的开源协议。
+- **本应用没有账号体系，不含广告、不含统计分析 SDK，不会把任何数据上传到开发者服务器。**
+- 主控端与被控端之间的连接是**局域网内点对点直连**（通过 ADB 协议），投屏画面、音频、触摸、按键、剪切板、文件均只在两端设备之间传输。
 
-For a better experience, while using our Service, I may require you to provide us with certain personally identifiable information, including but not limited to ip.   The information that I request will be retained on your device and is not collected by me in any way.
+## 二、本应用会保存在本机的数据
 
-Log Data
+以下数据仅保存在你自己的设备上，卸载应用即会删除（ADB 密钥除外，需手动清理应用数据）：
 
-I want to inform you that whenever you use my Service, in a case of an error in the app I collect data and information on your phone called Log Data.   This Log Data may include information such as your device Internet Protocol (“IP”) address, device name, operating system version, the configuration of the app when utilizing my Service, the time and date of your use of the Service, and other statistics.
+| 数据 | 存储位置 | 用途 |
+| --- | --- | --- |
+| 设备名称、IP 地址/序列号、ADB 端口、服务端口、投屏参数 | 应用私有目录下的本地数据库（SQLite） | 记住你添加的设备和配置 |
+| 显示行为、音频声道、语言、重连等设置 | 应用私有目录（SharedPreferences） | 记住你的偏好 |
+| ADB 认证密钥对 | 应用私有目录 `files/` | 与被控端建立 ADB 连接时进行身份认证 |
 
-Cookies
+上述数据**不会被上传**，也不会与其他使用者的数据合并。
 
-Cookies are files with a small amount of data that are commonly used as anonymous unique identifiers.   These are sent to your browser from the websites that you visit and are stored on your device's internal memory.
+## 三、申请的权限及用途
 
-This Service does not use these “cookies” explicitly.   However, the app may use third-party code and libraries that use “cookies” to collect information and improve their services.   You have the option to either accept or refuse these cookies and know when a cookie is being sent to your device.   If you choose to refuse our cookies, you may not be able to use some portions of this Service.
+| 权限 | 用途 | 是否可拒绝 |
+| --- | --- | --- |
+| 悬浮窗（SYSTEM_ALERT_WINDOW） | 显示小窗、迷你悬浮栏 | 否（否则无法使用小窗/迷你模式） |
+| 网络（INTERNET / ACCESS_NETWORK_STATE） | 通过局域网连接被控端的 ADB 端口 | 否 |
+| USB 主机与 USB 权限 | 通过数据线进行有线投屏 | 可（不使用有线连接即可） |
+| 前台服务、通知 | 投屏过程中保持连接、显示通知 | 可（关闭后后台可能被系统回收） |
+| 读取外部存储（仅 Android 9 及以下） | 发送文件、接收文件到本机 | 可（Android 10 及以上改用系统媒体库，无需该权限） |
 
-Service Providers
+## 四、被控端上的操作
 
-I may employ third-party companies and individuals due to the following reasons:
+为正常投屏，主控端会向被控端推送一个服务端程序（jar），并以 shell 权限运行，用于：
 
-To facilitate our Service;
-To provide the Service on our behalf;
-To perform Service-related services;   or
-To assist us in analyzing how our Service is used.
-I want to inform users of this Service that these third parties have access to their Personal Information.   The reason is to perform the tasks assigned to them on our behalf.   However, they are obligated not to disclose or use the information for any other purpose.
+- 采集屏幕画面与音频、注入触摸/按键事件；
+- 读取/设置分辨率与 DPI、音量、背光、电源状态；
+- 执行你主动触发的操作（如发送文件、接收文件、截图、查看设备状态）。
 
-Security
+该服务端**不会联网上报数据**，只监听主控端建立的连接端口，会话结束后进程退出。
 
-I value your trust in providing us your Personal Information, thus we are striving to use commercially acceptable means of protecting it.   But remember that no method of transmission over the internet, or method of electronic storage is 100% secure and reliable, and I cannot guarantee its absolute security.
+## 五、剪切板
 
-Links to Other Sites
+"监听剪切板"为可选项（默认开启，可在设备设置中关闭）。开启时，两端设备的剪切板文本会互相同步；关闭后不会读取或发送剪切板内容。剪切板内容只在两端之间传输，不做留存。
 
-This Service may contain links to other sites.   If you click on a third-party link, you will be directed to that site.   Note that these external sites are not operated by me.   Therefore, I strongly advise you to review the Privacy Policy of these websites.   I have no control over and assume no responsibility for the content, privacy policies, or practices of any third-party sites or services.
+## 六、文件传输
 
-Children’s Privacy
+- **发送**：由你主动选择本机文件，传输到被控端的 `/sdcard/Download/Easycontrol/` 目录。
+- **接收**：由你主动在被控端文件列表中选中文件，保存到本机的 `Download/Easycontrol/` 目录。
+- 截图保存到本机相册；录屏（如有）保存到本机相册。以上文件均不会离开你的设备。
 
-I do not knowingly collect personally identifiable information from children.   I encourage all children to never submit any personally identifiable information through the Application and/or Services.   I encourage parents and legal guardians to monitor their children's Internet usage and to help enforce this Policy by instructing their children never to provide personally identifiable information through the Application and/or Services without their permission.   If you have reason to believe that a child has provided personally identifiable information to us through the Application and/or Services, please contact us.   You must also be at least 16 years of age to consent to the processing of your personally identifiable information in your country (in some countries we may allow your parent or guardian to do so on your behalf).
+## 七、检查更新
 
-Changes to This Privacy Policy
+应用内"检查更新"会向 `apk.kotlinx.com:9999` 请求版本信息并下载新版本 APK。该请求会像访问任何网站一样，向该服务器暴露你的 IP 地址与请求时间，但不会携带设备标识、设备列表或投屏内容。如不希望产生该请求，可不使用自动检查更新。
 
-I may update our Privacy Policy from time to time.   Thus, you are advised to review this page periodically for any changes.   I will notify you of any changes by posting the new Privacy Policy on this page.
+## 八、第三方组件
 
-This policy is effective as of 2023-12-17
+本应用仅使用以下开源/公共组件，均不包含广告或行为跟踪：
 
-Contact Us
+- AndroidX / AppCompat（界面）
+- AppUpdate（应用内更新检查，见第七条）
 
-If you have any questions or suggestions about my Privacy Policy, do not hesitate to contact me at mingzhixian@outlook.com.
+## 九、儿童隐私
 
-This privacy policy page was created at privacypolicytemplate.net and modified/generated by App Privacy Policy Generator
+本应用不面向儿童收集任何信息，也不会有意收集儿童的个人信息。
+
+## 十、政策变更
+
+如本政策发生变更，会在本仓库更新本文件并修改生效日期。
+
+## 十一、联系方式
+
+如有疑问或建议，请在 GitHub 提交 Issue：<https://github.com/yutils/Easycontrol/issues>
+
+---
+
+## English Summary
+
+EasyControl is a free, open-source Android-to-Android screen mirroring and remote control tool. It has **no account system, no ads, and no analytics**. All data (device list, settings, ADB key pair) stays on your own device. Mirroring traffic, audio, input events, clipboard text and files are transferred **only between your two devices over ADB**, never to the developer's servers. The only outbound request is the optional update check to `apk.kotlinx.com:9999`, which discloses only your IP address as any HTTP request does. Clipboard sync is optional and can be disabled in device settings. Contact: <https://github.com/yutils/Easycontrol/issues>

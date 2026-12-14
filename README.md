@@ -6,8 +6,9 @@
 
 **永久免费 · 开源 · 持续维护**
 
-| ![Img1](pic/screenshot/1.jpg) | ![Img1](pic/screenshot/3.jpg) | ![Img1](pic/screenshot/5.jpg) |
-| -- | -- | -- |
+| ![Img1](pic/screenshot/1.jpg) | ![Img2](pic/screenshot/2.jpg) | ![Img3](pic/screenshot/3.jpg) | ![Img4](pic/screenshot/4.jpg) |
+| -- | -- | -- | -- |
+| ![Img5](pic/screenshot/5.jpg) | ![Img6](pic/screenshot/6.jpg) | ![Img7](pic/screenshot/7.jpg) | ![Img8](pic/screenshot/8.jpg) |
 
 
 ## 与原版的差异
@@ -15,10 +16,15 @@
 - 移除捐赠 / 激活逻辑，永久免费使用
 - 实测兼容被控端到安卓17
 - Scrcpy升级到最新版
-- 新增新增远程截图
+- 新增远程截图
 - 新增虚拟鼠标
 - 新增远程音量调节功能 （可配置断开后设备静音）
 - 新增设备状态面板
+- 新增文件互传：发送文件到被控机、浏览被控机目录接收文件
+- 新增设备在线状态提示（在线绿点 / 离线红叉）
+- 新增自定义视频参数与自定义 DPI
+- 新增设备在线状态
+- 新增接收被控机文件
 
 ### 二、UI 全面现代化
 - 引入appcompat主题（APK体积变大）
@@ -58,6 +64,8 @@
 - 支持音频传输
 - 多设备连接
 - 支持有线连接
+- 文件互传（发送 / 接收）
+- 设备在线状态提示
 - 多设备剪切板同步
 - 多设备共享主控端物理键盘
 - 启动迅速，低延迟
@@ -79,7 +87,7 @@
 ./easycontrol/gradlew assembleDebug -p easycontrol
 ```
 
-编译产物：`easycontrol/app/build/outputs/apk/debug/app-debug.apk`
+编译产物：`easycontrol/app/build/outputs/apk/debug/Yikong•Yuji_v<版本号>_debug.apk`
 
 ## 相关项目
 
