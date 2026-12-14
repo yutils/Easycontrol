@@ -148,7 +148,7 @@ public class DeviceListAdapter extends BaseAdapter {
     private void reset(Device device) {
         Pair<ItemLoadingBinding, Dialog> loading = ViewTools.createLoading(context);
         loading.second.show();
-        AdbTools.runOnceCmd(device, "wm size reset", result -> AppData.uiHandler.post(() -> {
+        AdbTools.runOnceCmd(device, "wm size reset; wm density reset", result -> AppData.uiHandler.post(() -> {
             ViewTools.dismiss(loading.second);
             Toast.makeText(context, context.getString(result ? R.string.toast_success : R.string.toast_fail), Toast.LENGTH_SHORT).show();
         }));

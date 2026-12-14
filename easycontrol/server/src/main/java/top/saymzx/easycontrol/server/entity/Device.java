@@ -39,6 +39,9 @@ public final class Device {
     private static int displayId = Display.DEFAULT_DISPLAY;
     private static VirtualDisplay virtualDisplay;
     public static Pair<Integer, Integer> realSize;
+    // 真实DPI与是否被修改过（共存Mod新增，用于断开时恢复）
+    public static Integer realDensity;
+    private static boolean densityChanged = false;
     public static DisplayInfo displayInfo;
     public static Pair<Integer, Integer> videoSize;
     private static boolean needReset = false;
@@ -63,6 +66,7 @@ public final class Device {
             }
         }
         getRealSize();
+        getRealDensity();
         updateSize();
         // 旋转监听
         setRotationListener();
@@ -101,6 +105,15 @@ public final class Device {
             if (width == null || height == null) return;
             realSize = new Pair<>(Integer.parseInt(width), Integer.parseInt(height));
         }
+    }
+
+    // 记录真实DPI（共存Mod新增，断开时恢复用）
+    private static void getRealDensity() throws IOException, InterruptedException {
+        String output = Device.execReadOutput("wm density");
+        // 当前DPI可能被改过(Override)，优先取Override，否则取Physical
+        String patStr = (output.contains("Override") ? "Override" : "Physical") + " density: (\\d+)";
+        Matcher matcher = Pattern.compile(patStr).matcher(output);
+        if (matcher.find()) realDensity = Integer.parseInt(matcher.group(1));
     }
 
     private static void updateSize() {
@@ -170,6 +183,18 @@ public final class Device {
         }
     }
 
+    // 修改DPI（共存Mod新增）：wm density，断开连接时恢复
+    public static void changeDensity(int dpi) {
+        try {
+            // 安全阈值：常见手机DPI在100~800之间
+            if (dpi < 100 || dpi > 800) return;
+            needReset = true;
+            densityChanged = true;
+            Device.execReadOutput("wm density " + dpi);
+        } catch (Exception ignored) {
+        }
+    }
+
     // 恢复分辨率
     public static void fallbackResolution() throws IOException, InterruptedException {
         if (Device.needReset) {
@@ -183,6 +208,13 @@ public final class Device {
                 if (Device.realSize != null)
                     Device.execReadOutput("wm size " + Device.realSize.first + "x" + Device.realSize.second);
                 else Device.execReadOutput("wm size reset");
+            }
+            // 恢复DPI（共存Mod新增）
+            if (densityChanged) {
+                if (Device.realDensity != null)
+                    Device.execReadOutput("wm density " + Device.realDensity);
+                else Device.execReadOutput("wm density reset");
+                densityChanged = false;
             }
         }
     }

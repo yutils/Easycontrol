@@ -52,8 +52,12 @@ public class Client {
                 // 启动界面
                 clientController.handleAction(device.changeToFullOnConnect ? "changeToFull" : "changeToSmall", null, 0);
                 // 运行启动时操作
-                if (device.customResolutionOnConnect)
+                if (device.customResolutionOnConnect) {
                     clientController.handleAction("writeByteBuffer", ControlPacket.createChangeResolutionEvent(device.customResolutionWidth, device.customResolutionHeight), 0);
+                    // 自定义DPI（共存Mod新增）：0 = 不修改
+                    if (device.customResolutionDpi > 0)
+                        clientController.handleAction("writeByteBuffer", ControlPacket.createChangeDensityEvent(device.customResolutionDpi), 0);
+                }
                 if (!isTempDevice && device.wakeOnConnect)
                     clientController.handleAction("buttonWake", null, 0);
                 if (!isTempDevice && device.lightOffOnConnect)

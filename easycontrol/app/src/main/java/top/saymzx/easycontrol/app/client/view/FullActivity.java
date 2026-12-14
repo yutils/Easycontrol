@@ -3,6 +3,7 @@ package top.saymzx.easycontrol.app.client.view;
 import android.content.pm.ActivityInfo;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Rect;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -11,6 +12,7 @@ import android.os.Bundle;
 import android.text.InputType;
 import android.util.Pair;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -39,6 +41,13 @@ public class FullActivity extends AppCompatActivity implements SensorEventListen
     private boolean autoRotate;
     private boolean light = true;
     private boolean mouse = false;
+    // 菜单外点击关闭：工具栏展开期间，吃掉菜单外的一次完整手势
+    private boolean absorbingOutsideGesture = false;
+    // 悬浮球拖动状态：仅上下拖动，横向位置保持贴边
+    private float floatDragStartY;
+    private float floatDragStartMargin;
+    private boolean floatDragged;
+    private float floatBallOffsetY; // 相对默认位置的垂直偏移（像素，正=向下移）
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -106,6 +115,56 @@ public class FullActivity extends AppCompatActivity implements SensorEventListen
 
     @Override
     public void onBackPressed() {
+        // 工具栏展开时返回键先收起菜单，而不是无响应
+        if (activityFullBinding != null && activityFullBinding.barView.getVisibility() == View.VISIBLE) collapseBarView();
+    }
+
+    // 菜单外点击关闭：工具栏展开期间，点击菜单以外的区域先收起菜单，
+    // 并吃掉这整次手势（DOWN~UP），避免穿透误触被控机画面
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (absorbingOutsideGesture) {
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) absorbingOutsideGesture = false;
+            return true;
+        }
+        if (activityFullBinding != null
+                && activityFullBinding.barView.getVisibility() == View.VISIBLE
+                && ev.getActionMasked() == MotionEvent.ACTION_DOWN
+                && !isPointInBarView(ev.getRawX(), ev.getRawY())) {
+            collapseBarView();
+            absorbingOutsideGesture = true;
+            return true;
+        }
+        return super.dispatchTouchEvent(ev);
+    }
+
+    private boolean isPointInBarView(float rawX, float rawY) {
+        Rect rect = new Rect();
+        return activityFullBinding.barView.getGlobalVisibleRect(rect) && rect.contains((int) rawX, (int) rawY);
+    }
+
+    private boolean isLandscapeSession() {
+        return getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    // 应用悬浮球垂直拖动：横屏改 topMargin（向下为正），竖屏改 bottomMargin（向下为负），并限制在屏幕内
+    private void applyFloatBallMargin(View v, float startMargin, float dy) {
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+        ViewParent parent = v.getParent();
+        int parentH = parent instanceof ViewGroup ? ((ViewGroup) parent).getHeight() : 0;
+        int minMargin = PublicTools.dp2px(4f);
+        int maxMargin = Math.max(minMargin, parentH - v.getHeight() - minMargin);
+        if (isLandscapeSession()) {
+            int m = Math.min(maxMargin, Math.max(minMargin, (int) (startMargin + dy)));
+            lp.topMargin = m;
+            floatBallOffsetY = m - PublicTools.dp2px(8f);
+        } else {
+            int m = Math.min(maxMargin, Math.max(minMargin, (int) (startMargin - dy)));
+            lp.bottomMargin = m;
+            floatBallOffsetY = PublicTools.dp2px(8f) - m;
+        }
+        v.setLayoutParams(lp);
     }
 
     private void updateMaxSize() {
@@ -202,7 +261,29 @@ public class FullActivity extends AppCompatActivity implements SensorEventListen
             if (activityFullBinding.barView.getVisibility() == View.VISIBLE) collapseBarView();
             else expandBarView();
         });
-        activityFullBinding.buttonFloat.setOnClickListener(v -> expandBarView());
+        // 悬浮球：单击展开工具栏；上下拖动调整位置，避免长时间遮挡被控机画面触控
+        activityFullBinding.buttonFloat.setOnTouchListener((v, event) -> {
+            switch (event.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN: {
+                    floatDragStartY = event.getRawY();
+                    ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
+                    floatDragStartMargin = isLandscapeSession() ? lp.topMargin : lp.bottomMargin;
+                    floatDragged = false;
+                    return true;
+                }
+                case MotionEvent.ACTION_MOVE: {
+                    float dy = event.getRawY() - floatDragStartY;
+                    if (!floatDragged && Math.abs(dy) > PublicTools.dp2px(6f)) floatDragged = true;
+                    if (floatDragged) applyFloatBallMargin(v, floatDragStartMargin, dy);
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    if (!floatDragged) expandBarView();
+                    return true;
+            }
+            return false;
+        });
         activityFullBinding.buttonAutoRotate.setOnClickListener(v -> {
             autoRotate = !autoRotate;
             AppData.setting.setAutoRotate(autoRotate);
@@ -220,6 +301,9 @@ public class FullActivity extends AppCompatActivity implements SensorEventListen
         int margin = PublicTools.dp2px(isShow ? 56f : 8f);
         if (isLandscape) lp.rightMargin = margin;
         else lp.bottomMargin = margin;
+        // 重新应用悬浮球已拖动的垂直偏移（正=向下移）
+        if (isLandscape) lp.topMargin = Math.max(PublicTools.dp2px(4f), PublicTools.dp2px(8f) + (int) floatBallOffsetY);
+        else lp.bottomMargin = Math.max(PublicTools.dp2px(4f), margin - (int) floatBallOffsetY);
         activityFullBinding.buttonFloat.setLayoutParams(lp);
         updateFloatBallVisibility();
         activityFullBinding.textureViewLayout.post(this::updateMaxSize);
