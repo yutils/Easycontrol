@@ -243,6 +243,10 @@ public final class Server {
                         // 请求关键帧(录屏开始)：让编码器尽快输出I帧，缩短录屏首关键帧等待
                         VideoEncode.requestSyncFrame();
                         break;
+                    case 14:
+                        // 修改DPI（共存Mod新增包类型）：[14][int dpi]
+                        Device.changeDensity(mainInputStream.readInt());
+                        break;
                 }
             }
         } catch (Exception e) {

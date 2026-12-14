@@ -52,6 +52,12 @@
     <string name="device_on_connect">连接时操作</string>
     <string name="device_custom_resolution_on_connect">连接时修改分辨率</string>
     <string name="device_custom_resolution_on_connect_detail">手动设置分辨率，设置此项后“运行时自适应分辨率”功能失效</string>
+    <string name="option_custom">自定义</string>
+    <string name="dialog_custom_max_size">自定义大小</string>
+    <string name="dialog_custom_max_fps">自定义帧率</string>
+    <string name="dialog_custom_max_video_bit">自定义码率</string>
+    <string name="toast_invalid_number">请输入 %1$d ~ %2$d 之间的整数</string>
+    <string name="device_custom_resolution_dpi_hint">留空或 0 = 不修改（100~800）</string>
     <string name="device_wake_on_connect">连接时自动唤醒</string>
     <string name="device_wake_on_connect_detail">连接成功后自动唤醒被控端</string>
     <string name="device_light_off_on_connect">连接时关闭背光</string>

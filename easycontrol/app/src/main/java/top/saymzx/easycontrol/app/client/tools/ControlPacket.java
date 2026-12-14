@@ -81,6 +81,16 @@ public final class ControlPacket {
         return byteBuffer;
     }
 
+    // 修改DPI事件（共存Mod新增，包类型14）：[14][int dpi]
+    // 独立成包而不扩展包9，保证与旧版服务端/客户端的协议兼容
+    public static ByteBuffer createChangeDensityEvent(int dpi) {
+        ByteBuffer byteBuffer = ByteBuffer.allocate(5);
+        byteBuffer.put((byte) 14);
+        byteBuffer.putInt(dpi);
+        byteBuffer.flip();
+        return byteBuffer;
+    }
+
     // 旋转请求事件
     public static ByteBuffer createRotateEvent() {
         return ByteBuffer.wrap(new byte[]{6});

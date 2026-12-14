@@ -16,7 +16,7 @@ import top.saymzx.easycontrol.app.entity.Device;
 public class DbHelper extends SQLiteOpenHelper {
 
     private static final String dataBaseName = "app.db";
-    private static final int version = 24;
+    private static final int version = 25;
     private final String tableName = "DevicesDb";
 
     public DbHelper(Context context) {
@@ -57,6 +57,7 @@ public class DbHelper extends SQLiteOpenHelper {
         stringBuilder.append("muteOnClose integer,");
         stringBuilder.append("customResolutionWidth integer,");
         stringBuilder.append("customResolutionHeight integer,");
+        stringBuilder.append("customResolutionDpi integer,");
         stringBuilder.append("smallX integer,");
         stringBuilder.append("smallY integer,");
         stringBuilder.append("smallLength integer,");
@@ -162,6 +163,7 @@ public class DbHelper extends SQLiteOpenHelper {
         values.put("muteOnClose", device.muteOnClose ? 1 : 0);
         values.put("customResolutionWidth", device.customResolutionWidth);
         values.put("customResolutionHeight", device.customResolutionHeight);
+        values.put("customResolutionDpi", device.customResolutionDpi);
         values.put("smallX", device.smallX);
         values.put("smallY", device.smallY);
         values.put("smallLength", device.smallLength);
@@ -287,6 +289,10 @@ public class DbHelper extends SQLiteOpenHelper {
                 }
                 case "customResolutionHeight": {
                     device.customResolutionHeight = cursor.getInt(i);
+                    break;
+                }
+                case "customResolutionDpi": {
+                    device.customResolutionDpi = cursor.getInt(i);
                     break;
                 }
                 case "smallX": {

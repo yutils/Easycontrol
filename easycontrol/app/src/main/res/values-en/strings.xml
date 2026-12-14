@@ -52,6 +52,12 @@
     <string name="device_on_connect">Set action on connect</string>
     <string name="device_custom_resolution_on_connect">Change the resolution on connect</string>
     <string name="device_custom_resolution_on_connect_detail">Set the resolution manually. After setting this item, the "Adaptive resolution on running" function is invalid.</string>
+    <string name="option_custom">Custom</string>
+    <string name="dialog_custom_max_size">Custom size</string>
+    <string name="dialog_custom_max_fps">Custom FPS</string>
+    <string name="dialog_custom_max_video_bit">Custom bitrate</string>
+    <string name="toast_invalid_number">Please enter an integer from %1$d to %2$d</string>
+    <string name="device_custom_resolution_dpi_hint">Empty or 0 = keep current (100-800)</string>
     <string name="device_wake_on_connect">Auto wakeup</string>
     <string name="device_wake_on_connect_detail">Wake up remote device when connected</string>
     <string name="device_light_off_on_connect">Backlight off</string>

@@ -290,46 +290,85 @@
                         android:id="@+id/custom_resolution"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:orientation="horizontal"
+                        android:orientation="vertical"
                         android:paddingTop="@dimen/spaceSm"
                         android:paddingBottom="@dimen/spaceSm"
                         android:visibility="gone">
 
-                        <EditText
-                            android:id="@+id/custom_resolution_width"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="2"
-                            android:background="@drawable/background_cron_stroke"
-                            android:digits="0123456789"
                             android:gravity="center"
-                            android:inputType="number"
-                            android:padding="@dimen/spaceSm"
-                            android:textColor="@color/onCardBackground"
-                            android:textSize="@dimen/smallFont" />
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:gravity="center"
-                            android:text="X"
-                            android:textColor="@color/onCardBackgroundSecond"
-                            android:textSize="@dimen/smallFont" />
+                            <EditText
+                                android:id="@+id/custom_resolution_width"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="2"
+                                android:background="@drawable/background_cron_stroke"
+                                android:digits="0123456789"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:padding="@dimen/spaceSm"
+                                android:textColor="@color/onCardBackground"
+                                android:textSize="@dimen/smallFont" />
 
-                        <EditText
-                            android:id="@+id/custom_resolution_height"
-                            android:layout_width="0dp"
+                            <TextView
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:gravity="center"
+                                android:text="X"
+                                android:textColor="@color/onCardBackgroundSecond"
+                                android:textSize="@dimen/smallFont" />
+
+                            <EditText
+                                android:id="@+id/custom_resolution_height"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="2"
+                                android:background="@drawable/background_cron_stroke"
+                                android:digits="0123456789"
+                                android:gravity="center"
+                                android:inputType="number"
+                                android:padding="@dimen/spaceSm"
+                                android:textColor="@color/onCardBackground"
+                                android:textSize="@dimen/smallFont" />
+                        </LinearLayout>
+
+                        <!-- DPI 行（共存Mod新增）：可选，留空或0表示不修改 -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="2"
-                            android:background="@drawable/background_cron_stroke"
-                            android:digits="0123456789"
-                            android:gravity="center"
-                            android:inputType="number"
-                            android:padding="@dimen/spaceSm"
-                            android:textColor="@color/onCardBackground"
-                            android:textSize="@dimen/smallFont" />
+                            android:layout_marginTop="@dimen/spaceSm"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="@dimen/spaceSm"
+                                android:text="DPI"
+                                android:textColor="@color/onCardBackgroundSecond"
+                                android:textSize="@dimen/smallFont"
+                                tools:ignore="HardcodedText" />
+
+                            <EditText
+                                android:id="@+id/custom_resolution_dpi"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@drawable/background_cron_stroke"
+                                android:digits="0123456789"
+                                android:gravity="center"
+                                android:hint="@string/device_custom_resolution_dpi_hint"
+                                android:inputType="number"
+                                android:padding="@dimen/spaceSm"
+                                android:textColor="@color/onCardBackground"
+                                android:textColorHint="@color/onCardBackgroundSecond"
+                                android:textSize="@dimen/smallFont" />
+                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>

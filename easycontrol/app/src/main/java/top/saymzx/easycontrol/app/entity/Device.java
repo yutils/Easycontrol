@@ -35,6 +35,8 @@ public class Device {
     public boolean muteOnClose = true;
     public int customResolutionWidth = 1080;
     public int customResolutionHeight = 2400;
+    // 自定义DPI（共存Mod新增）：0 = 不修改DPI，仅改分辨率
+    public int customResolutionDpi = 0;
     public int smallX = 200;
     public int smallY = 200;
     public int smallLength = 800;
@@ -95,6 +97,7 @@ public class Device {
 
         newDevice.customResolutionWidth = customResolutionWidth;
         newDevice.customResolutionHeight = customResolutionHeight;
+        newDevice.customResolutionDpi = customResolutionDpi;
         newDevice.smallX = smallX;
         newDevice.smallY = smallY;
         newDevice.smallLength = smallLength;
