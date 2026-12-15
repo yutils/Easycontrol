@@ -87,6 +87,11 @@
 
 编译产物：`easycontrol/app/build/outputs/apk/debug/Yikong•Yuji_v<版本号>_debug.apk`
 
+## 项目贡献者 Contributors
+<a href="https://github.com/yutils/Easycontrol/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=yutils/Easycontrol" />
+</a>
+
 ## 相关项目
 
 - **原项目**：[mingzhixian/Easycontrol](https://github.com/mingzhixian/Easycontrol) — 致敬原作者
