@@ -6,7 +6,7 @@
 
 **永久免费 · 开源 · 持续维护**
 
-**[releases里面有AAR包，点击前往](https://github.com/yutils/Easycontrol/releases)**
+**[releases里面有APK文件，点击前往](https://github.com/yutils/Easycontrol/releases)** 如果部分手机提示风险文件，自行换个包名重新编译。
 
 ## 项目贡献者 Contributors
 <a href="https://github.com/yutils/Easycontrol/graphs/contributors">
