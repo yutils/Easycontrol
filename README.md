@@ -6,6 +6,14 @@
 
 **永久免费 · 开源 · 持续维护**
 
+**[releases里面有AAR包，点击前往](https://github.com/yutils/Easycontrol/releases)**
+
+## 项目贡献者 Contributors
+<a href="https://github.com/yutils/Easycontrol/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=yutils/Easycontrol" />
+</a>
+
+### 真机截图
 | ![Img1](pic/screenshot/1.jpg) | ![Img2](pic/screenshot/2.jpg) | ![Img3](pic/screenshot/3.jpg) | ![Img4](pic/screenshot/4.jpg) |
 | -- | -- | -- | -- |
 | ![Img5](pic/screenshot/5.jpg) | ![Img6](pic/screenshot/6.jpg) | ![Img7](pic/screenshot/7.jpg) | ![Img8](pic/screenshot/8.jpg) |
@@ -87,11 +95,6 @@
 
 编译产物：`easycontrol/app/build/outputs/apk/debug/Yikong•Yuji_v<版本号>_debug.apk`
 
-## 项目贡献者 Contributors
-<a href="https://github.com/yutils/Easycontrol/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=yutils/Easycontrol" />
-</a>
-
 ## 相关项目
 
 - **原项目**：[mingzhixian/Easycontrol](https://github.com/mingzhixian/Easycontrol) — 致敬原作者
@@ -106,6 +109,4 @@
 
 请在 GitHub 提出 Issue：[https://github.com/yutils/Easycontrol/issues](https://github.com/yutils/Easycontrol/issues)
 
-## 项目地址
-
-**GitHub**：[https://github.com/yutils/Easycontrol](https://github.com/yutils/Easycontrol)
+### ⭐ 如果这个项目对你有帮助，欢迎 [点个 Star](https://github.com/yutils/Easycontrol/stargazers) 支持一下！
