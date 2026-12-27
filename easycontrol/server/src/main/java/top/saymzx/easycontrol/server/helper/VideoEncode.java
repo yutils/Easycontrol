@@ -4,6 +4,7 @@
 package top.saymzx.easycontrol.server.helper;
 
 import android.graphics.Rect;
+import android.hardware.display.VirtualDisplay;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
@@ -11,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import android.system.ErrnoException;
+import android.view.Display;
 import android.view.Surface;
 
 import java.io.IOException;
@@ -20,6 +22,7 @@ import java.nio.ByteBuffer;
 import top.saymzx.easycontrol.server.Server;
 import top.saymzx.easycontrol.server.entity.Device;
 import top.saymzx.easycontrol.server.entity.Options;
+import top.saymzx.easycontrol.server.wrappers.DisplayManager;
 import top.saymzx.easycontrol.server.wrappers.SurfaceControl;
 
 public final class VideoEncode {
@@ -29,6 +32,7 @@ public final class VideoEncode {
     private static boolean useH265;
 
     private static IBinder display;
+    private static VirtualDisplay mirror;
 
     public static void init() throws InvocationTargetException, NoSuchMethodException, IllegalAccessException, IOException, ErrnoException {
         useH265 = Options.supportH265 && EncodecTools.isSupportH265();
@@ -39,8 +43,6 @@ public final class VideoEncode {
         byteBuffer.putInt(Device.videoSize.second);
         byteBuffer.flip();
         Server.writeVideo(byteBuffer);
-        // 创建显示器
-        display = SurfaceControl.createDisplay("easycontrol", Build.VERSION.SDK_INT < Build.VERSION_CODES.R || (Build.VERSION.SDK_INT == Build.VERSION_CODES.R && !"S".equals(Build.VERSION.CODENAME)));
         // 创建Codec
         createEncodecFormat();
         startEncode();
@@ -80,18 +82,44 @@ public final class VideoEncode {
         encedec.configure(encodecFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
         // 绑定Display和Surface
         surface = encedec.createInputSurface();
-        setDisplaySurface(display, surface);
+        setDisplaySurface(surface);
         // 启动编码
         encedec.start();
     }
 
     public static void stopEncode() {
-        encedec.stop();
-        encedec.reset();
-        surface.release();
+        // 旋转或尺寸变化时，先解绑旧镜像再释放编码器输入 Surface。
+        try {
+            if (mirror != null) {
+                mirror.release();
+                mirror = null;
+            }
+            if (encedec != null) {
+                encedec.stop();
+                encedec.reset();
+            }
+        } finally {
+            if (surface != null) {
+                surface.release();
+                surface = null;
+            }
+        }
     }
 
-    private static void setDisplaySurface(IBinder display, Surface surface) throws InvocationTargetException, NoSuchMethodException, IllegalAccessException {
+    private static void setDisplaySurface(Surface surface) throws InvocationTargetException, NoSuchMethodException, IllegalAccessException {
+        // Android 16 起，SurfaceFlinger 会跳过与物理屏共用图层栈的输出。
+        // 主屏改用系统镜像。单应用投屏和已回退的会话仍使用原来的显示令牌。
+        if (display == null && Build.VERSION.SDK_INT >= 36 && Device.displayInfo.displayId == Display.DEFAULT_DISPLAY) {
+            mirror = DisplayManager.tryMirrorDisplay(Device.displayInfo.displayId,
+                    Device.videoSize.first, Device.videoSize.second, surface);
+            if (mirror != null) return;
+        }
+
+        if (display == null) {
+            boolean secure = Build.VERSION.SDK_INT < Build.VERSION_CODES.R
+                    || (Build.VERSION.SDK_INT == Build.VERSION_CODES.R && !"S".equals(Build.VERSION.CODENAME));
+            display = SurfaceControl.createDisplay("easycontrol", secure);
+        }
         SurfaceControl.openTransaction();
         try {
             SurfaceControl.setDisplaySurface(display, surface);
@@ -113,7 +141,7 @@ public final class VideoEncode {
         }
     }
 
-    // 供截图使用：返回投屏shadow display令牌，captureDisplay可截其合成输出(息屏/折叠也能拿到画面)
+    // DisplayManager 镜像不提供显示令牌，返回 null 时 Server 沿用 screencap 回退。
     public static IBinder getCaptureDisplay() {
         return display;
     }
@@ -134,8 +162,14 @@ public final class VideoEncode {
     public static void release() {
         try {
             stopEncode();
-            encedec.release();
-            SurfaceControl.destroyDisplay(display);
+        } catch (Exception ignored) {
+        }
+        try {
+            if (encedec != null) encedec.release();
+        } catch (Exception ignored) {
+        }
+        try {
+            if (display != null) SurfaceControl.destroyDisplay(display);
         } catch (Exception ignored) {
         }
     }
