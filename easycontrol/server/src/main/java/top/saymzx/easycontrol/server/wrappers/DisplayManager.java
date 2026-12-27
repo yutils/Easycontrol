@@ -7,9 +7,11 @@ import android.content.Context;
 import android.hardware.display.VirtualDisplay;
 import android.media.MediaCodec;
 import android.os.Build;
+import android.util.Log;
 import android.view.Display;
 import android.view.Surface;
 
+import java.lang.reflect.Method;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -62,6 +64,18 @@ public final class DisplayManager {
             return new DisplayInfo(displayId, width, height, rotation, density, layerStack);
         } catch (Exception e) {
             throw new AssertionError(e);
+        }
+    }
+
+    // 这个隐藏重载的第 4 个参数是源显示屏 ID。系统为镜像分配独立的图层栈。
+    public static VirtualDisplay tryMirrorDisplay(int sourceId, int width, int height, Surface surface) {
+        try {
+            Method create = android.hardware.display.DisplayManager.class.getMethod("createVirtualDisplay",
+                    String.class, int.class, int.class, int.class, Surface.class);
+            return (VirtualDisplay) create.invoke(null, "easycontrol", width, height, sourceId, surface);
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            Log.w("Easycontrol_Server", "DisplayManager mirror unavailable, using SurfaceControl", e);
+            return null;
         }
     }
 
